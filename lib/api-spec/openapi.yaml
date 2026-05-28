@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Global Supply Chain Track & Trace Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: shipments
+    description: Shipment management
+  - name: upload
+    description: XML upload operations
+  - name: alerts
+    description: Anomaly and billing alerts
+  - name: uploadLogs
+    description: Upload history logs
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,230 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /shipments:
+    get:
+      operationId: getShipments
+      tags: [shipments]
+      summary: List all shipments
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [Pending, "In Transit", Delivered, Exception]
+          required: false
+        - in: query
+          name: vendor
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of shipments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Shipment"
+                required:
+                  - success
+                  - count
+                  - data
+
+  /shipments/stats:
+    get:
+      operationId: getShipmentStats
+      tags: [shipments]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShipmentStats"
+
+  /shipments/{id}:
+    get:
+      operationId: getShipmentById
+      tags: [shipments]
+      summary: Get a single shipment by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shipment found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Shipment"
+                required:
+                  - success
+                  - data
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteShipment
+      tags: [shipments]
+      summary: Delete a shipment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /shipments/{id}/status:
+    patch:
+      operationId: updateShipmentStatus
+      tags: [shipments]
+      summary: Update shipment status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Shipment"
+                required:
+                  - success
+                  - data
+
+  /upload:
+    post:
+      operationId: uploadXml
+      tags: [upload]
+      summary: Upload and process an XML shipment file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/XmlUploadRequest"
+      responses:
+        "201":
+          description: XML processed and shipment saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResult"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /alerts:
+    get:
+      operationId: getAlerts
+      tags: [alerts]
+      summary: Get all anomaly and billing alerts
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [billing, consistency, all]
+          required: false
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Alert"
+                required:
+                  - success
+                  - count
+                  - data
+
+  /upload-logs:
+    get:
+      operationId: getUploadLogs
+      tags: [uploadLogs]
+      summary: Get XML upload history logs
+      responses:
+        "200":
+          description: Upload logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UploadLog"
+                required:
+                  - success
+                  - count
+                  - data
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +267,209 @@ components:
       required:
         - status
 
+    Shipment:
+      type: object
+      properties:
+        id:
+          type: integer
+        shipmentId:
+          type: string
+        vendor:
+          type: string
+        origin:
+          type: string
+        destination:
+          type: string
+        status:
+          type: string
+          enum: [Pending, "In Transit", Delivered, Exception]
+        weight:
+          type: number
+        invoicedAmount:
+          type: number
+        calculatedAmount:
+          type: number
+        billingFlag:
+          type: boolean
+        consistencyFlag:
+          type: boolean
+        flagReasons:
+          type: array
+          items:
+            type: string
+        rawJson:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - shipmentId
+        - vendor
+        - origin
+        - destination
+        - status
+        - weight
+        - invoicedAmount
+        - calculatedAmount
+        - billingFlag
+        - consistencyFlag
+        - flagReasons
+        - createdAt
+
+    ShipmentStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        inTransit:
+          type: integer
+        delivered:
+          type: integer
+        exception:
+          type: integer
+        billingFlags:
+          type: integer
+        consistencyFlags:
+          type: integer
+        totalWeight:
+          type: number
+        totalInvoiced:
+          type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Shipment"
+      required:
+        - total
+        - pending
+        - inTransit
+        - delivered
+        - exception
+        - billingFlags
+        - consistencyFlags
+        - totalWeight
+        - totalInvoiced
+        - recentActivity
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        shipmentId:
+          type: string
+        alertType:
+          type: string
+          enum: [billing, consistency]
+        severity:
+          type: string
+          enum: [low, medium, high]
+        message:
+          type: string
+        resolved:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - shipmentId
+        - alertType
+        - severity
+        - message
+        - resolved
+        - createdAt
+
+    UploadLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        filename:
+          type: string
+        status:
+          type: string
+          enum: [success, failed]
+        shipmentId:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - filename
+        - status
+        - createdAt
+
+    UploadResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        shipmentId:
+          type: string
+        billingFlag:
+          type: boolean
+        consistencyFlag:
+          type: boolean
+        flagReasons:
+          type: array
+          items:
+            type: string
+      required:
+        - success
+        - message
+        - shipmentId
+        - billingFlag
+        - consistencyFlag
+        - flagReasons
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ShipmentStatusUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [Pending, "In Transit", Delivered, Exception]
+      required:
+        - status
+
+    XmlUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+        - file
+
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message

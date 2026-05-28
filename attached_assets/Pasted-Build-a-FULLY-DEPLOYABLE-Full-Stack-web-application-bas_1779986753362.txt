@@ -1,0 +1,151 @@
+Build a FULLY DEPLOYABLE Full Stack web application based on the uploaded project documentation and files.
+
+Project Name:
+Global Supply Chain Track & Trace Portal
+
+Objective:
+Create a simple but professional end-to-end logistics web application with complete frontend-backend integration using the uploaded documentation, XML samples, database schema, and implementation notes.
+
+Important Requirements:
+
+* Keep the architecture SIMPLE and beginner-friendly
+* Make the application fully runnable and deployable on Replit
+* Generate complete frontend + backend integration
+* Use clean folder structure
+* Avoid unnecessary complexity or microservices
+* Use modern responsive UI design
+* Ensure all features work together properly
+
+Tech Stack:
+Frontend:
+
+* HTML
+* CSS
+* Vanilla JavaScript
+
+Backend:
+
+* Node.js
+* Express.js
+
+Database:
+
+* MongoDB (preferred) or SQLite if easier for deployment
+
+XML Handling:
+
+* xml2js for XML parsing
+* XSD validation middleware
+
+Core Features to Implement:
+
+1. User-friendly dashboard
+2. XML file upload system
+3. XML parsing and validation
+4. Store shipment records in database
+5. Shipment tracking table
+6. Consistency checker for anomalies
+7. Error handling and alerts
+8. Responsive admin UI
+9. Theme/template switcher using CSS variables
+10. REST APIs connected to frontend
+
+Frontend Requirements:
+
+* Responsive layout
+* CSS Grid + Flexbox
+* Sidebar dashboard
+* Upload form
+* Data visualization cards
+* Shipment status table
+* Error notification components
+* Modern SaaS-style design
+* Use simple animations/transitions
+
+Backend Requirements:
+
+* Express server
+* REST API endpoints
+* File upload middleware
+* XML validation middleware
+* XML-to-JSON conversion
+* Database CRUD operations
+* Centralized error handling
+* Environment variables support
+
+Database Requirements:
+Create collections/tables for:
+
+* Users
+* Shipments
+* XML Upload Logs
+* Alerts/Anomalies
+
+Project Structure:
+Generate a professional structure like:
+
+/client
+/server
+/routes
+/controllers
+/models
+/middleware
+/uploads
+/public
+/views
+/config
+
+Deployment Requirements:
+
+* Make sure the app runs correctly on Replit
+* Generate package.json properly
+* Include all dependencies
+* Configure environment variables
+* Ensure npm install and npm start work correctly
+* Add comments explaining deployment setup
+
+Very Important:
+Use the uploaded documentation and code files as the PRIMARY SOURCE OF TRUTH.
+
+If any feature is unclear:
+
+* infer logically from the documentation
+* keep implementation simple
+* avoid overengineering
+
+Generate:
+
+1. Complete working application
+2. Frontend-backend integration
+3. Database integration
+4. API connections
+5. XML upload functionality
+6. Validation middleware
+7. Deployment-ready configuration
+8. README.md with setup instructions
+9. Sample XML test files
+10. Comments explaining the code
+
+Coding Style:
+
+* Clean and readable
+* Beginner-friendly
+* Modular
+* Well-commented
+* Use async/await
+* Proper try/catch handling
+
+Final Goal:
+The application should look like a real logistics SaaS platform and be suitable for:
+
+* College major project
+* Resume showcase
+* Internship portfolio
+* Full Stack Developer portfolio project
+
+After generating the project:
+
+* explain how to run it
+* explain how to deploy it on Replit
+* explain how each module works
+* explain API flow from frontend to backend
