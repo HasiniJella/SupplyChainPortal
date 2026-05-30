@@ -8,8 +8,36 @@ out-tsc
 .expo
 .expo-shared
 
+# build outputs
+dist/
+build/
+coverage/
+
+# env files
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+logs/
+
+# cache
+.vite
+.cache
+.temp
+tmp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
 # dependencies
-node_modules
+node_modules/
 
 # IDEs and editors
 /.idea
@@ -36,6 +64,12 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
+
+# TypeScript
+*.tsbuildinfo
+
+# pnpm
+.pnpm-store/
 
 # System Files
 .DS_Store

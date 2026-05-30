@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
   const { data: stats, isLoading } = useGetShipmentStats();
+  console.log("stats =", stats);
 
   if (isLoading || !stats) {
     return (
@@ -111,7 +112,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {stats.recentActivity.map((shipment) => (
+              {(stats?.recentActivity ?? []).map((shipment) => (
                 <tr key={shipment.id} className="border-t border-border">
                   <td className="px-4 py-3 font-mono">{shipment.shipmentId}</td>
                   <td className="px-4 py-3">{shipment.status}</td>

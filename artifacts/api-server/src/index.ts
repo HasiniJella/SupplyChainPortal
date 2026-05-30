@@ -1,3 +1,11 @@
+import dotenv from "dotenv";
+import path from "path";
+
+const result = dotenv.config({
+  path: path.resolve(process.cwd(), "../../.env"),
+});
+
+
 import app from "./app";
 import { logger } from "./lib/logger";
 
